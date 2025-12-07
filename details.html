@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELEVATE STUDIO - Product Details</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+        }
+        .cta-button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.3s ease, opacity 0.3s ease;
+            background-color: #2563EB;
+            color: white;
+            text-align: center;
+        }
+        .cta-button:hover {
+            background-color: #1D4ED8;
+        }
+        .cta-button[disabled] {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background-color: #EF4444; /* Red for disabled (Out of Stock) */
+        }
+        .stock-badge {
+            padding: 0.3rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: white;
+            display: inline-block;
+        }
+        .in-stock {
+            background-color: #10B981; /* Green */
+        }
+        .low-stock {
+            background-color: #FBBF24; /* Amber */
+        }
+        .out-of-stock {
+            background-color: #EF4444; /* Red */
+        }
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            overflow: hidden;
+            width: fit-content;
+        }
+        .quantity-btn {
+            background-color: #F3F4F6;
+            color: #4B5563;
+            padding: 0.5rem 1rem;
+            transition: background-color 0.15s;
+        }
+        .quantity-btn:hover:not(:disabled) {
+            background-color: #E5E7EB;
+        }
+        .quantity-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .quantity-input {
+            width: 4rem;
+            text-align: center;
+            font-weight: 600;
+            border: none;
+            /* Fix for vendor prefix warning: Define the standard property for compatibility */
+            -moz-appearance: textfield; 
+            appearance: none;
+        }
+        .quantity-input::-webkit-outer-spin-button,
+        .quantity-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4); 
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #fefefe;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%; 
+            max-width: 400px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            line-height: 1;
+        }
+        .close-btn:hover,
+        .close-btn:focus {
+            color: #333;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header & Navigation -->
+    <header class="bg-indigo-800 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="index.html" class="text-2xl font-extrabold text-white">ELEVATE STUDIO</a>
+            
+            <!-- Navigation Links -->
+            <nav class="flex items-center space-x-6 text-white text-sm font-medium">
+                <a href="index.html" class="hover:text-amber-300 transition duration-150 pb-1">Home</a>
+                <a href="about.html" class="hover:text-amber-300 transition duration-150 pb-1">About Us</a>
+                <a href="contact.html" class="hover:text-amber-300 transition duration-150 pb-1">Contact</a>
+                <a href="shop.html" class="hover:text-amber-300 transition duration-150 pb-1">Shop All</a>
+                
+                <!-- Cart Button -->
+                <a href="cart.html" class="relative bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-lg flex items-center space-x-2 transition duration-150 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-cart"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.5 2h1.4c1.09 0 1.98.89 2.15 1.95L8.5 13h8.34c.54 0 1.05-.28 1.34-.75l3.5-5.25c.34-.51.13-1.16-.4-1.42L14 4"/></svg>
+                    <span>Cart (<span id="cart-count">0</span>)</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <a href="shop.html" class="text-blue-600 hover:text-blue-800 transition duration-150 mb-4 inline-block font-medium">
+            &larr; Back to Shop
+        </a>
+        
+        <div id="product-details-container" class="bg-white p-6 md:p-10 rounded-xl shadow-lg flex flex-col lg:flex-row gap-8 lg:gap-12">
+            <!-- Loading or Not Found State -->
+            <div id="loading-state" class="text-center w-full py-16 text-gray-500">
+                <p class="text-xl">Loading Product...</p>
+            </div>
+
+            <!-- Product Image Section (Left) -->
+            <div class="lg:w-1/2 hidden" id="detail-image-section">
+                <img id="detail-image" src="https://placehold.co/800x600/2563EB/FFFFFF?text=Product+Image" 
+                     onerror="this.onerror=null;this.src='https://placehold.co/800x600/9CA3AF/FFFFFF?text=Image+Unavailable';" 
+                     alt="Product Image" class="w-full h-auto object-cover rounded-lg shadow-md aspect-square">
+            </div>
+
+            <!-- Product Info Section (Right) -->
+            <div class="lg:w-1/2 hidden" id="detail-info-section">
+                <h1 id="detail-name" class="text-4xl font-extrabold text-gray-800 mb-3">Product Name</h1>
+                <p class="text-gray-500 text-sm mb-4" id="detail-sku">SKU: XYZ-123</p>
+                
+                <div class="flex items-center space-x-3 mb-6">
+                    <span id="detail-price" class="text-5xl font-extrabold text-green-600">UGX 0</span>
+                    <span id="detail-stock-badge" class="stock-badge in-stock">In Stock</span>
+                </div>
+                
+                <h2 class="text-xl font-semibold text-gray-800 mb-2 mt-6">Description</h2>
+                <p id="detail-description" class="text-gray-600 mb-6 leading-relaxed">
+                    A short description of the product and its key features.
+                </p>
+                
+                <h2 class="text-xl font-semibold text-gray-800 mb-2 mt-6">Product Details</h2>
+                <ul id="detail-specifications" class="list-disc list-inside text-gray-600 space-y-1 mb-8 pl-4">
+                    <!-- Specifications will be injected here -->
+                </ul>
+
+                <!-- Add to Cart Controls -->
+                <div class="pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    
+                    <!-- Quantity Control -->
+                    <div class="quantity-control">
+                        <button id="qty-minus" class="quantity-btn rounded-l-lg" aria-label="Decrease quantity">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <input type="number" id="detail-quantity-input" value="1" min="1" max="100" class="quantity-input focus:outline-none" readonly>
+                        <button id="qty-plus" class="quantity-btn rounded-r-lg" aria-label="Increase quantity">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+
+                    <!-- Add to Cart Button -->
+                    <button id="add-to-cart-btn" class="cta-button w-full sm:w-auto flex items-center justify-center space-x-2 transition duration-150">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-cart"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.5 2h1.4c1.09 0 1.98.89 2.15 1.95L8.5 13h8.34c.54 0 1.05-.28 1.34-.75l3.5-5.25c.34-.51.13-1.16-.4-1.42L14 4"/></svg>
+                        <span>Add to Cart</span>
+                    </button>
+                </div>
+                <p id="stock-limit-message" class="text-red-500 text-sm mt-2 hidden">Maximum stock reached for this item.</p>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Status Modal (Used for "Item Added", "Stock Limit Reached" alerts) -->
+    <div id="status-modal" class="modal">
+        <div class="modal-content">
+            <!-- Icon placeholder -->
+            <svg class="modal-icon mx-auto mb-4 w-16 h-16 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75l3 3m0 0l3-3m-6 3h6m-6 0v2.25M10.125 7.5h.75m-.75 4.5h.75m-.75 4.5h.75M12 21v-1.5M12 3v1.5M10.125 4.5h.75m-.75 4.5h.75m-.75 4.5h.75M12 19.5v-1.5M12 4.5v1.5M4.5 12h1.5M18 12h1.5M4.5 4.5h1.5M18 4.5h1.5M4.5 19.5h1.5M18 19.5h1.5"/>
+            </svg>
+            
+            <h2 id="modal-title" class="text-2xl font-bold mb-2"></h2>
+            <p id="modal-message" class="text-gray-600 mb-6"></p>
+            
+            <button id="modal-continue-btn" class="cta-button w-full">Continue Shopping</button>
+            <button class="close-btn absolute top-3 right-5">&times;</button>
+        </div>
+    </div>
+
+    <!-- Load the JavaScript logic in the correct dependency order -->
+    <script src="js/products.js"></script>
+    <script src="js/cart-storage.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/details.js"></script>
+
+</body>
+</html>

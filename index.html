@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELEVATE STUDIO - Home</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+        }
+        .product-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        .cta-button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.1s;
+            color: white;
+            text-align: center;
+        }
+        .cta-button:active {
+            transform: scale(0.98);
+        }
+        .stock-indicator {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        /* Style for the modal (hidden by default) */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header & Navigation -->
+    <header class="bg-indigo-800 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="index.html" class="text-2xl font-extrabold text-white">ELEVATE STUDIO</a>
+            
+            <!-- Navigation Links -->
+            <nav class="flex items-center space-x-6 text-white text-sm font-medium">
+                <!-- ACTIVE LINK: Home -->
+                <a href="index.html" class="hover:text-amber-300 transition duration-150 pb-1 border-b-2 border-amber-300">Home</a>
+                
+                <a href="about.html" class="hover:text-amber-300 transition duration-150 pb-1">About Us</a>
+                <a href="contact.html" class="hover:text-amber-300 transition duration-150 pb-1">Contact</a>
+                <a href="shop.html" class="hover:text-amber-300 transition duration-150 pb-1">Shop All</a>
+                <a href="#categories" class="hover:text-amber-300 transition duration-150 pb-1">Categories</a>
+                
+                <!-- Cart Button -->
+                <a href="cart.html" class="relative bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-lg flex items-center space-x-2 transition duration-150 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-cart"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.5 2h1.4c1.09 0 1.98.89 2.15 1.95L8.5 13h8.34c.54 0 1.05-.28 1.34-.75l3.5-5.25c.34-.51.13-1.16-.4-1.42L14 4"/></svg>
+                    <span>Cart (<span id="cart-count">0</span>)</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Status Modal Structure (for Add to Cart messages) -->
+    <div id="status-modal" class="modal">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-sm transform transition-all duration-300">
+            <div class="flex justify-between items-start border-b pb-3 mb-4">
+                <h3 id="modal-title" class="text-xl font-bold">Status Update</h3>
+                <button class="close-btn text-gray-400 hover:text-gray-600">&times;</button>
+            </div>
+            <div class="flex items-center space-x-4">
+                <!-- Icon Placeholder (to be styled by JS) -->
+                <svg class="modal-icon w-8 h-8 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <p id="modal-message" class="text-gray-700">Message content.</p>
+            </div>
+            <div class="mt-6 text-right">
+                <button id="modal-continue-btn" class="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition duration-150">Continue Shopping</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4">
+        
+        <!-- Hero Section -->
+        <section class="text-center py-20 bg-white rounded-xl shadow-xl mt-8 mb-16 relative overflow-hidden">
+            <div class="absolute inset-0 bg-indigo-50 opacity-50"></div>
+            <div class="relative z-10">
+                <h1 class="text-5xl md:text-6xl font-extrabold text-indigo-900 mb-4">
+                    Elevate Your Space. Elevate Your Life.
+                </h1>
+                <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                    Discover high-quality, modern electronics, accessories, and home goods designed for the future.
+                </p>
+                <a href="shop.html" class="cta-button bg-amber-500 hover:bg-amber-600 inline-block text-lg shadow-lg">
+                    Shop Now
+                </a>
+            </div>
+        </section>
+
+        <!-- Featured Products Section -->
+        <section class="py-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8 border-b pb-2">Featured Products</h2>
+            <div id="featured-product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Featured products will be injected here -->
+            </div>
+            <div class="text-center mt-12">
+                <a href="shop.html" class="cta-button bg-indigo-600 hover:bg-indigo-700 inline-block">
+                    View All Products &rarr;
+                </a>
+            </div>
+        </section>
+
+        <!-- Product Categories Section -->
+        <section id="categories" class="py-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8 border-b pb-2">Shop by Category</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <!-- Category Card 1: Electronics -->
+                <a href="shop.html?category=Electronics" class="bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 text-center border-t-4 border-blue-500">
+                    <i class="fas fa-microchip text-4xl text-blue-500 mb-3"></i>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-1">Electronics</h3>
+                    <p class="text-gray-500 text-sm">Gadgets, sound, and power.</p>
+                </a>
+                <!-- Category Card 2: Accessories -->
+                <a href="shop.html?category=Accessories" class="bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 text-center border-t-4 border-green-500">
+                    <i class="fas fa-hand-sparkles text-4xl text-green-500 mb-3"></i>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-1">Accessories</h3>
+                    <p class="text-gray-500 text-sm">Style and utility for daily life.</p>
+                </a>
+                <!-- Category Card 3: Home Goods -->
+                <a href="shop.html?category=Home Goods" class="bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 text-center border-t-4 border-purple-500">
+                    <i class="fas fa-couch text-4xl text-purple-500 mb-3"></i>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-1">Home Goods</h3>
+                    <p class="text-gray-500 text-sm">Upgrade your living space.</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- Call to Action Section -->
+        <section class="py-16 my-8 bg-indigo-800 text-white rounded-xl shadow-2xl text-center">
+            <h2 class="text-3xl font-bold mb-3">Don't Miss Out!</h2>
+            <p class="text-lg mb-6 opacity-80">Sign up for our newsletter to get 10% off your first order and exclusive access to new releases.</p>
+            <div class="flex justify-center">
+                <input type="email" placeholder="Enter your email address" class="p-3 rounded-l-lg border-none text-gray-800 w-full max-w-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <button class="bg-amber-500 hover:bg-amber-600 cta-button rounded-l-none">Subscribe</button>
+            </div>
+        </section>
+
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-12 py-8">
+        <div class="container mx-auto px-4 text-center text-sm">
+            <p>&copy; 2024 ELEVATE STUDIO. All rights reserved. | Elevate Your Space</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // --- 1. PRODUCT DATA (Duplicated for standalone page function) ---
+        const PRODUCTS = [
+            { id: 1, name: "Premium Wireless Earbuds", price: 50000, stock: 5, category: "Electronics", imageUrl: "https://placehold.co/400x300/4F46E5/FFFFFF?text=Earbuds", description: "High-fidelity sound with superior comfort." },
+            { id: 2, name: "Classic Leather Watch (Brown)", price: 85000, stock: 1, category: "Accessories", imageUrl: "https://placehold.co/400x300/9CA3AF/FFFFFF?text=Brown+Watch", description: "Timeless style with genuine leather." },
+            { id: 3, name: "Ergonomic Office Chair", price: 250000, stock: 0, category: "Home Goods", imageUrl: "https://placehold.co/400x300/10B981/FFFFFF?text=Office+Chair", description: "Designed for all-day comfort and support." },
+            { id: 4, name: "Portable Power Bank 20000mAh", price: 65000, stock: 12, category: "Electronics", imageUrl: "https://placehold.co/400x300/F59E0B/FFFFFF?text=Power+Bank", description: "Fast charging for all your devices." },
+            { id: 5, name: "Stainless Steel Water Bottle", price: 25000, stock: 3, category: "Home Goods", imageUrl: "https://placehold.co/400x300/3B82F6/FFFFFF?text=Water+Bottle", description: "Keeps drinks cold for 24 hours." },
+            { id: 6, name: "Classic Leather Watch (Black)", price: 70000, stock: 10, category: "Accessories", imageUrl: "https://placehold.co/400x300/1F2937/FFFFFF?text=Black+Watch", description: "Sleek black finish, perfect for any occasion." }
+        ];
+
+        // --- 2. UTILITY & CART FUNCTIONS ---
+
+        function formatPrice(price) {
+            return `UGX ${price.toLocaleString()}`;
+        }
+
+        function getCart() {
+            const cartJSON = localStorage.getItem('elevateCart');
+            return cartJSON ? JSON.parse(cartJSON) : [];
+        }
+
+        function saveCart(cart) {
+            localStorage.setItem('elevateCart', JSON.stringify(cart));
+        }
+
+        function updateCartCount() {
+            const cart = getCart();
+            const count = cart.reduce((total, item) => total + item.quantity, 0);
+            const cartCountElement = document.getElementById('cart-count');
+            if (cartCountElement) {
+                cartCountElement.textContent = count;
+            }
+        }
+        
+        // --- MODAL MANAGEMENT FUNCTION ---
+        function showStatusModal(title, message, isError = false) {
+            const modal = document.getElementById('status-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+            const modalIcon = modal.querySelector('.modal-icon');
+            
+            const closeBtn = modal.querySelector('.close-btn');
+            const continueBtn = document.getElementById('modal-continue-btn');
+            
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+
+            if (isError) {
+                modalTitle.style.color = '#EF4444'; // Red
+                modalIcon.style.stroke = '#EF4444';
+            } else {
+                modalTitle.style.color = '#10B981'; // Green
+                modalIcon.style.stroke = '#10B981';
+            }
+
+            modal.style.display = 'flex'; 
+
+            function closeModal() {
+                modal.style.display = 'none';
+                closeBtn.removeEventListener('click', closeModal);
+                continueBtn.removeEventListener('click', closeModal);
+                window.removeEventListener('click', handleOutsideClick);
+            }
+            
+            function handleOutsideClick(event) {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            }
+
+            closeBtn.addEventListener('click', closeModal);
+            continueBtn.addEventListener('click', closeModal);
+            window.addEventListener('click', handleOutsideClick);
+        }
+
+        // --- 3. PRODUCT RENDERING LOGIC ---
+
+        function renderFeaturedProducts() {
+            const grid = document.getElementById('featured-product-grid');
+            grid.innerHTML = ''; // Clear previous products
+
+            // Select 3 products that are currently in stock
+            const featured = PRODUCTS.filter(p => p.stock > 0).slice(0, 3); 
+
+            featured.forEach(product => {
+                const stockStatus = product.stock > 5 
+                    ? `<span class="stock-indicator bg-green-100 text-green-700">In Stock (${product.stock})</span>`
+                    : `<span class="stock-indicator bg-amber-100 text-amber-700">Low Stock (${product.stock} Left)</span>`;
+
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card bg-white rounded-xl shadow-lg overflow-hidden flex flex-col justify-between';
+                productCard.innerHTML = `
+                    <div>
+                        <img src="${product.imageUrl}" 
+                             onerror="this.onerror=null;this.src='https://placehold.co/400x300/CCCCCC/666666?text=Image+Unavailable';"
+                             alt="${product.name}" class="w-full h-48 object-cover">
+                        <div class="p-5">
+                            <h3 class="text-xl font-bold text-gray-900 mb-1">${product.name}</h3>
+                            <p class="text-xs text-indigo-600 font-semibold mb-3">${product.category}</p>
+                            <p class="text-2xl font-extrabold text-blue-600 mb-4">${formatPrice(product.price)}</p>
+                            <div class="mb-4">
+                                ${stockStatus}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-5 pt-0">
+                        <button 
+                            class="add-to-cart-btn cta-button w-full bg-indigo-600 hover:bg-indigo-700" 
+                            data-id="${product.id}"
+                        >
+                            Add to Cart
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(productCard);
+            });
+        }
+
+        // --- 4. CART MODIFIERS & HANDLERS ---
+        
+        function addToCart(id) {
+            id = parseInt(id);
+            let cart = getCart();
+            const product = PRODUCTS.find(p => p.id === id);
+
+            if (!product) return; 
+
+            // 1. Stock Check
+            if (product.stock <= 0) {
+                showStatusModal("Out of Stock", `${product.name} is currently sold out. Check back soon!`, true);
+                return;
+            }
+
+            // 2. Check if item is already in cart
+            const existingItemIndex = cart.findIndex(item => item.id === id);
+
+            if (existingItemIndex > -1) {
+                // If in cart, check against stock limit before increasing quantity
+                const currentQuantity = cart[existingItemIndex].quantity;
+                if (currentQuantity < product.stock) {
+                    cart[existingItemIndex].quantity += 1;
+                    showStatusModal("Added to Cart", `Added another ${product.name}. Total: ${cart[existingItemIndex].quantity}.`);
+                } else {
+                    showStatusModal("Stock Limit Reached", `You already have ${currentQuantity} unit(s) of ${product.name}, which is the maximum available stock.`, true);
+                }
+            } else {
+                // If not in cart, add it
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    quantity: 1
+                });
+                showStatusModal("Item Added", `${product.name} has been added to your cart.`);
+            }
+
+            saveCart(cart);
+            updateCartCount(); // Update the header count
+        }
+
+        // --- 5. INITIALIZATION AND EVENT LISTENERS ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderFeaturedProducts();
+            updateCartCount();
+
+            // Add event listener for Add to Cart buttons (using delegation on the featured grid)
+            document.getElementById('featured-product-grid').addEventListener('click', function(e) {
+                if (e.target.classList.contains('add-to-cart-btn')) {
+                    const id = e.target.dataset.id;
+                    addToCart(id);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

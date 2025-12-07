@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELEVATE STUDIO - Product Details</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+        }
+        .cta-button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.1s;
+            color: white;
+            text-align: center;
+        }
+        .cta-button:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header & Navigation -->
+    <header class="bg-indigo-800 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="index.html" class="text-2xl font-extrabold text-white">ELEVATE STUDIO</a>
+            
+            <!-- Navigation Links -->
+            <nav class="flex items-center space-x-6 text-white text-sm font-medium">
+                <a href="index.html" class="hover:text-amber-300 transition duration-150 pb-1">Home</a>
+                <a href="shop.html" class="hover:text-amber-300 transition duration-150 pb-1">Shop All</a>
+                
+                <!-- Cart Button -->
+                <a href="cart.html" class="relative bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-lg flex items-center space-x-2 transition duration-150 shadow-lg border-b-2 border-amber-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shopping-cart"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.5 2h1.4c1.09 0 1.98.89 2.15 1.95L8.5 13h8.34c.54 0 1.05-.28 1.34-.75l3.5-5.25c.34-.51.13-1.16-.4-1.42L14 4"/></svg>
+                    <span>Cart (<span id="cart-count">0</span>)</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Status Modal Structure (Used for simple confirmations/errors) -->
+    <div id="status-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-sm transform transition-all duration-300">
+            <div class="flex justify-between items-start border-b pb-3 mb-4">
+                <h3 id="modal-title" class="text-xl font-bold text-green-600">Added to Cart</h3>
+                <button class="close-btn text-gray-400 hover:text-gray-600" onclick="document.getElementById('status-modal').classList.add('hidden')">&times;</button>
+            </div>
+            <div class="flex items-center space-x-4">
+                <svg id="modal-icon" class="w-8 h-8 flex-shrink-0 text-green-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <p id="modal-message" class="text-gray-700">Message content.</p>
+            </div>
+            <div class="mt-6 flex justify-between">
+                <a href="shop.html" class="bg-indigo-100 text-indigo-700 hover:bg-indigo-200 py-2 px-4 rounded-lg transition duration-150 font-semibold">Continue Shopping</a>
+                <a href="cart.html" class="bg-orange-500 hover:bg-orange-600 text-white py-2 px-4 rounded-lg transition duration-150 font-semibold">View Cart</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content - Product Detail Section -->
+    <main class="container mx-auto px-4 py-12">
+        <div id="product-detail-container" class="bg-white p-6 md:p-10 rounded-xl shadow-2xl">
+            <!-- Loading and Error messages -->
+            <div id="loading-message" class="text-center py-20 text-gray-500 text-xl hidden">
+                <i class="fas fa-spinner fa-spin text-4xl mb-4"></i>
+                <p>Loading product details...</p>
+            </div>
+            <div id="error-message" class="text-center py-20 text-red-500 text-xl hidden">
+                <i class="fas fa-exclamation-triangle text-4xl mb-4"></i>
+                <p>Error: Product not found or invalid ID.</p>
+                <a href="shop.html" class="mt-4 inline-block text-indigo-600 hover:text-indigo-800 font-semibold">Back to Shop &rarr;</a>
+            </div>
+
+            <!-- Dynamic Product Content (Initially hidden) -->
+            <div id="product-content" class="lg:flex lg:space-x-10 hidden">
+                
+                <!-- Product Image (Left Side) -->
+                <div class="lg:w-1/2 mb-8 lg:mb-0">
+                    <img id="product-image" src="" alt="Product Image" class="w-full h-auto object-cover rounded-xl shadow-lg border border-gray-200">
+                    <p class="text-xs text-gray-500 mt-2">Product ID: <span id="product-id-display"></span></p>
+                </div>
+                
+                <!-- Product Information (Right Side) -->
+                <div class="lg:w-1/2">
+                    <p class="text-sm text-indigo-600 font-semibold mb-2"><span id="product-category"></span></p>
+                    <h1 id="product-name" class="text-4xl font-extrabold text-gray-900 mb-4"></h1>
+                    
+                    <p id="product-description" class="text-gray-700 text-lg leading-relaxed mb-6"></p>
+                    
+                    <div class="border-t border-b py-4 mb-6">
+                        <p class="text-3xl font-bold text-blue-600" id="product-price"></p>
+                    </div>
+
+                    <!-- Stock Status -->
+                    <div class="mb-6 flex items-center space-x-3">
+                        <i id="stock-icon" class="fas fa-circle text-sm"></i>
+                        <p id="stock-status" class="font-semibold"></p>
+                    </div>
+                    
+                    <!-- Add to Cart Controls -->
+                    <div id="add-to-cart-controls" class="flex items-center space-x-4">
+                        <div class="flex items-center border border-gray-300 rounded-lg overflow-hidden">
+                            <button id="decrement-qty" class="p-3 bg-gray-100 hover:bg-gray-200 transition text-gray-700 font-bold disabled:opacity-50" disabled>-</button>
+                            <input type="number" id="quantity-input" value="1" min="1" max="1" readonly class="w-16 text-center border-none focus:ring-0 text-lg font-semibold">
+                            <button id="increment-qty" class="p-3 bg-gray-100 hover:bg-gray-200 transition text-gray-700 font-bold disabled:opacity-50" disabled>+</button>
+                        </div>
+
+                        <button id="add-to-cart-btn" class="cta-button flex-grow bg-orange-500 hover:bg-orange-600 disabled:bg-gray-400 flex justify-center items-center space-x-2" disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus-circle"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+                            <span>Add to Cart</span>
+                        </button>
+                    </div>
+                    <p id="stock-error" class="text-red-500 text-sm mt-3 hidden">This item is currently out of stock.</p>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-12 py-8">
+        <div class="container mx-auto px-4 text-center text-sm">
+            <p>&copy; 2024 ELEVATE STUDIO. All rights reserved. | Elevate Your Space</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // --- 1. PRODUCT DATA (Same as other pages) ---
+        const PRODUCTS = [
+            { id: 1, name: "Premium Wireless Earbuds", price: 50000, stock: 5, category: "Electronics", imageUrl: "https://placehold.co/600x450/4F46E5/FFFFFF?text=Earbuds", description: "High-fidelity sound with superior comfort, featuring noise cancellation and 30 hours of battery life. Perfect for travel and daily commutes." },
+            { id: 2, name: "Classic Leather Watch (Brown)", price: 85000, stock: 1, category: "Accessories", imageUrl: "https://placehold.co/600x450/9D7054/FFFFFF?text=Leather+Watch", description: "Timeless style with genuine leather strap and a durable stainless steel casing. Water-resistant up to 50 meters." },
+            { id: 3, name: "Ergonomic Office Chair", price: 250000, stock: 0, category: "Home Goods", imageUrl: "https://placehold.co/600x450/10B981/FFFFFF?text=Office+Chair", description: "Designed for all-day comfort and support. Features adjustable lumbar support, headrest, and breathable mesh fabric." },
+            { id: 4, name: "Portable Power Bank 20000mAh", price: 65000, stock: 12, category: "Electronics", imageUrl: "https://placehold.co/600x450/F59E0B/FFFFFF?text=Power+Bank", description: "Fast charging (22.5W) for all your devices. Slim design, perfect for travelers and heavy phone users." },
+            { id: 5, name: "Stainless Steel Water Bottle", price: 25000, stock: 3, category: "Home Goods", imageUrl: "https://placehold.co/600x450/3B82F6/FFFFFF?text=Water+Bottle", description: "Double-walled vacuum insulation keeps drinks cold for 24 hours or hot for 12 hours. Eco-friendly and leak-proof." },
+            { id: 6, name: "Classic Leather Watch (Black)", price: 70000, stock: 10, category: "Accessories", imageUrl: "https://placehold.co/600x450/1F2937/FFFFFF?text=Black+Watch", description: "Sleek black finish, perfect for any occasion. A minimalist design that complements both formal and casual attire." }
+        ];
+
+        // --- 2. UTILITY FUNCTIONS ---
+
+        function formatPrice(price) {
+            return `UGX ${Math.round(price).toLocaleString()}`; 
+        }
+
+        function getCart() {
+            const cartJSON = localStorage.getItem('elevateCart');
+            try {
+                return cartJSON ? JSON.parse(cartJSON) : [];
+            } catch (e) {
+                console.error("Error parsing cart from localStorage:", e);
+                return [];
+            }
+        }
+
+        function saveCart(cart) {
+            localStorage.setItem('elevateCart', JSON.stringify(cart));
+        }
+
+        function updateCartCount() {
+            const cart = getCart();
+            const count = cart.reduce((total, item) => total + item.quantity, 0);
+            const cartCountElement = document.getElementById('cart-count');
+            if (cartCountElement) {
+                cartCountElement.textContent = count;
+            }
+        }
+        
+        // --- 3. UI FUNCTIONS ---
+        
+        function showStatusModal(title, message, isError = false) {
+            const modal = document.getElementById('status-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+            const modalIcon = document.getElementById('modal-icon');
+            
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+
+            // Reset classes
+            modalTitle.classList.remove('text-green-600', 'text-red-500');
+            modalIcon.classList.remove('text-green-600', 'text-red-500');
+
+            if (isError) {
+                modalTitle.classList.add('text-red-500'); 
+                modalIcon.classList.add('text-red-500');
+                modalIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />`;
+            } else {
+                modalTitle.classList.add('text-green-600'); 
+                modalIcon.classList.add('text-green-600');
+                modalIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />`;
+            }
+
+            modal.classList.remove('hidden'); 
+        }
+
+        // --- 4. PRODUCT DETAIL LOGIC ---
+        
+        function getProductIdFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            // Convert to number and ensure it's a valid ID (not 0, not NaN)
+            const id = parseInt(params.get('id')); 
+            return !isNaN(id) && id > 0 ? id : null;
+        }
+
+        function renderProduct(product) {
+            document.getElementById('product-content').classList.remove('hidden');
+            document.getElementById('loading-message').classList.add('hidden');
+            document.getElementById('error-message').classList.add('hidden');
+
+            // Set main content
+            document.getElementById('product-id-display').textContent = product.id;
+            document.getElementById('product-image').src = product.imageUrl;
+            document.getElementById('product-name').textContent = product.name;
+            document.getElementById('product-category').textContent = product.category;
+            document.getElementById('product-description').textContent = product.description;
+            document.getElementById('product-price').textContent = formatPrice(product.price);
+            
+            const stockStatusEl = document.getElementById('stock-status');
+            const stockIconEl = document.getElementById('stock-icon');
+            const addToCartBtn = document.getElementById('add-to-cart-btn');
+            const qtyInput = document.getElementById('quantity-input');
+            const stockErrorEl = document.getElementById('stock-error');
+            const decrementBtn = document.getElementById('decrement-qty');
+            const incrementBtn = document.getElementById('increment-qty');
+
+            // Reset stock classes
+            stockStatusEl.classList.remove('text-green-600', 'text-red-500', 'text-orange-500');
+            stockIconEl.classList.remove('text-green-600', 'text-red-500', 'text-orange-500');
+
+            // Handle Stock Status
+            if (product.stock > 0) {
+                stockStatusEl.textContent = `${product.stock} in Stock`;
+                stockStatusEl.classList.add('text-green-600');
+                stockIconEl.classList.add('text-green-600');
+                addToCartBtn.disabled = false;
+                qtyInput.max = product.stock;
+                qtyInput.value = 1;
+                qtyInput.classList.remove('hidden');
+                stockErrorEl.classList.add('hidden');
+                decrementBtn.disabled = true;
+                incrementBtn.disabled = false;
+            } else {
+                stockStatusEl.textContent = `Out of Stock`;
+                stockStatusEl.classList.add('text-red-500');
+                stockIconEl.classList.add('text-red-500');
+                addToCartBtn.disabled = true;
+                qtyInput.max = 0;
+                qtyInput.value = 0;
+                qtyInput.classList.add('hidden');
+                stockErrorEl.classList.remove('hidden');
+                decrementBtn.disabled = true;
+                incrementBtn.disabled = true;
+            }
+        }
+        
+        function setupQuantityControls(product) {
+            const qtyInput = document.getElementById('quantity-input');
+            const decrementBtn = document.getElementById('decrement-qty');
+            const incrementBtn = document.getElementById('increment-qty');
+            const maxStock = product.stock;
+
+            function updateButtons() {
+                const currentQty = parseInt(qtyInput.value);
+                decrementBtn.disabled = currentQty <= 1;
+                incrementBtn.disabled = currentQty >= maxStock || maxStock === 0;
+            }
+
+            decrementBtn.onclick = () => {
+                let currentQty = parseInt(qtyInput.value);
+                if (currentQty > 1) {
+                    qtyInput.value = currentQty - 1;
+                    updateButtons();
+                }
+            };
+
+            incrementBtn.onclick = () => {
+                let currentQty = parseInt(qtyInput.value);
+                if (currentQty < maxStock) {
+                    qtyInput.value = currentQty + 1;
+                    updateButtons();
+                }
+            };
+            
+            qtyInput.onchange = () => {
+                let currentQty = parseInt(qtyInput.value);
+                if (isNaN(currentQty) || currentQty < 1) {
+                    qtyInput.value = 1;
+                } else if (currentQty > maxStock) {
+                    qtyInput.value = maxStock;
+                    showStatusModal("Quantity Limit", `You can only order a maximum of ${maxStock} units.`, true);
+                }
+                updateButtons();
+            };
+
+            updateButtons();
+        }
+
+        // --- 5. ADD TO CART LOGIC ---
+        
+        function addToCart(productId, quantity) {
+            productId = parseInt(productId);
+            quantity = parseInt(quantity);
+
+            let cart = getCart();
+            const existingItemIndex = cart.findIndex(item => item.id === productId);
+            const product = PRODUCTS.find(p => p.id === productId);
+
+            if (!product || product.stock === 0) {
+                showStatusModal("Out of Stock", "This item is currently unavailable.", true);
+                return;
+            }
+            
+            if (quantity <= 0) {
+                 showStatusModal("Invalid Quantity", "Quantity must be at least 1.", true);
+                 return;
+            }
+
+            if (existingItemIndex > -1) {
+                // Item exists, calculate new quantity
+                const newQuantity = cart[existingItemIndex].quantity + quantity;
+
+                if (newQuantity > product.stock) {
+                    showStatusModal("Stock Limit Reached", `Adding ${quantity} units would exceed the maximum stock of ${product.stock} units. You currently have ${cart[existingItemIndex].quantity} in your cart.`, true);
+                    return;
+                }
+                
+                // Update quantity
+                cart[existingItemIndex].quantity = newQuantity;
+                showStatusModal("Cart Updated", `${quantity} unit(s) of ${product.name} added to cart. Total in cart: ${newQuantity}.`, false);
+
+            } else {
+                // New item
+                if (quantity > product.stock) {
+                    showStatusModal("Stock Limit", `Cannot add more than ${product.stock} unit(s) of ${product.name}.`, true);
+                    return;
+                }
+                
+                cart.push({ id: productId, quantity: quantity });
+                showStatusModal("Added to Cart", `${quantity} unit(s) of ${product.name} successfully added to your cart.`, false);
+            }
+
+            saveCart(cart);
+            updateCartCount();
+        }
+
+        // --- 6. INITIALIZATION ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCartCount();
+            
+            const productId = getProductIdFromUrl();
+            const productContentEl = document.getElementById('product-content');
+            const loadingMsgEl = document.getElementById('loading-message');
+            const errorMsgEl = document.getElementById('error-message');
+            
+            loadingMsgEl.classList.remove('hidden');
+
+            if (productId) {
+                const product = PRODUCTS.find(p => p.id === productId);
+
+                if (product) {
+                    renderProduct(product);
+                    setupQuantityControls(product);
+                    
+                    // Attach listener for Add to Cart button
+                    document.getElementById('add-to-cart-btn').addEventListener('click', () => {
+                        const qty = parseInt(document.getElementById('quantity-input').value);
+                        addToCart(productId, qty);
+                    });
+                } else {
+                    // Product ID is valid but not found in data
+                    productContentEl.classList.add('hidden');
+                    loadingMsgEl.classList.add('hidden');
+                    errorMsgEl.classList.remove('hidden');
+                    document.getElementById('error-message').innerHTML = `
+                        <i class="fas fa-exclamation-triangle text-4xl mb-4"></i>
+                        <p>Error: Product with ID ${productId} not found.</p>
+                        <a href="shop.html" class="mt-4 inline-block text-indigo-600 hover:text-indigo-800 font-semibold">Back to Shop &rarr;</a>
+                    `;
+                }
+
+            } else {
+                // No valid product ID in URL
+                productContentEl.classList.add('hidden');
+                loadingMsgEl.classList.add('hidden');
+                errorMsgEl.classList.remove('hidden');
+                document.getElementById('error-message').innerHTML = `
+                    <i class="fas fa-exclamation-triangle text-4xl mb-4"></i>
+                    <p>Error: No product ID specified in the URL.</p>
+                    <a href="shop.html" class="mt-4 inline-block text-indigo-600 hover:text-indigo-800 font-semibold">Back to Shop &rarr;</a>
+                `;
+            }
+        });
+
+    </script>
+</body>
+</html>
